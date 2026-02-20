@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Animations | GSAP + Framer Motion</title>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=rel" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        .custom-cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.2s ease;
+        }
+
+        .custom-cursor.hover {
+            transform: scale(2);
+            background: rgba(255,255,255,0.1);
+            border-color: #ff6b6b;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            color: white;
+            font-size: 2rem;
+            flex-direction: column;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(255,255,255,0.95);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            padding: 15px 50px;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .navbar.scrolled .logo {
+            color: #667eea;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .navbar.scrolled .nav-link {
+            color: #333;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #fff;
+            transition: width 0.3s ease;
+        }
+
+        .navbar.scrolled .nav-link::after {
+            background: #667eea;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Sections */
+        section {
+            min-height: 100vh;
+            padding: 100px 50px;
+            position: relative;
+        }
+
+        .hero-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+        }
+
+        .hero-title {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Features Section */
+        .features-section {
+            background: white;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 60px;
+            text-align: center;
+            color: #333;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .feature-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .feature-description {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Parallax Section */
+        .parallax-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .float-element {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Timeline Section */
+        .timeline-section {
+            background: #f9f9f9;
+        }
+
+        .timeline-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .timeline-item {
+            display: flex;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .timeline-year {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #667eea;
+            min-width: 150px;
+            padding-right: 30px;
+        }
+
+        .timeline-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            flex: 1;
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 30px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            transform: rotate(45deg);
+            box-shadow: -5px 5px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Gallery Section */
+        .gallery-section {
+            background: white;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            cursor: pointer;
+            height: 300px;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        .gallery-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(102, 126, 234, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gallery-item:hover .gallery-overlay {
+            opacity: 1;
+        }
+
+        /* Interactive Section */
+        .interactive-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .draggable-box {
+            width: 150px;
+            height: 150px;
+            background: rgba(255,255,255,0.2);
+            border: 3px solid white;
+            border-radius: 20px;
+            margin: 50px auto;
+            cursor: grab;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .draggable-box:active {
+            cursor: grabbing;
+        }
+
+        .morph-shape {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            margin: 50px auto;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: white;
+            padding: 50px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .social-link:hover {
+            background: #667eea;
+            transform: translateY(-5px);
+        }
+
+        /* Animation Classes */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        /* Reduced Motion */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .timeline-item {
+                flex-direction: column;
+            }
+            
+            .timeline-year {
+                margin-bottom: 20px;
+            }
+            
+            .timeline-content::before {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="custom-cursor"></div>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">Loading Amazing Animations...</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="#" class="logo">ANIMATE</a>
+        <div class="nav-links">
+            <a href="#home" class="nav-link">Home</a>
+            <a href="#features" class="nav-link">Features</a>
+            <a href="#timeline" class="nav-link">Timeline</a>
+            <a href="#gallery" class="nav-link">Gallery</a>
+            <a href="#interactive" class="nav-link">Interactive</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                <span class="animate-text">Advanced</span><br>
+                <span class="animate-text">Animations</span>
+            </h1>
+            <p class="hero-subtitle animate-subtitle">Create stunning, performant animations with GSAP and Framer Motion</p>
+            <div class="hero-cta">
+                <button class="btn btn-primary animate-btn">Get Started</button>
+                <button class="btn btn-secondary animate-btn">Learn More</button>
+            </div>
+        </div>
+        
+        <!-- Floating elements -->
+        <div class="floating-elements">
+            <div class="float-element" id="float1"></div>
+            <div class="float-element" id="float2"></div>
+            <div class="float-element" id="float3"></div>
+            <div class="float-element" id="float4"></div>
+            <div class="float-element" id="float5"></div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+        <h2 class="section-title fade-in">Amazing Features</h2>
+        <div class="features-grid">
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">🎯</div>
+                <h3 class="feature-title">Precision Timing</h3>
+                <p class="feature-description">Perfectly synchronized animations with GSAP's powerful timeline controls.</p>
+            </div>
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Lightning Fast</h3>
+                <p class="feature-description">Optimized performance with hardware acceleration and minimal impact.</p>
+            </div>
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">🎨</div>
+                <h3 class="feature-title">Creative Freedom</h3>
+                <p class="feature-description">Unleash your creativity with infinite animation possibilities.</p>
+            </div>
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Responsive Design</h3>
+                <p class="feature-description">Smooth animations across all devices and screen sizes.</p>
+            </div>
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">♿</div>
+                <h3 class="feature-title">Accessible</h3>
+                <p class="feature-description">Respects user preferences for reduced motion.</p>
+            </div>
+            <div class="feature-card" data-tilt>
+                <div class="feature-icon">🔄</div>
+                <h3 class="feature-title">Interactive</h3>
+                <p class="feature-description">Engaging animations triggered by user actions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Parallax Section -->
+    <section class="parallax-section">
+        <h2 class="section-title fade-in" style="color: white;">Scroll Animations</h2>
+        <div class="parallax-content">
+            <p style="font-size: 1.5rem; margin-bottom: 30px;">Watch elements transform as you scroll</p>
+            <div class="parallax-box" style="width: 100px; height: 100px; background: rgba(255,255,255,0.2); margin: 0 auto; border-radius: 20px;"></div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section id="timeline" class="timeline-section">
+        <h2 class="section-title fade-in">Animation Timeline</h2>
+        <div class="timeline-container">
+            <div class="timeline-item">
+                <div class="timeline-year">2020</div>
+                <div class="timeline-content">
+                    <h3>Foundation</h3>
+                    <p>Basic animations and transitions with CSS</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2021</div>
+                <div class="timeline-content">
+                    <h3>GSAP Integration</h3>
+                    <p>Advanced timeline animations and sequences</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2022</div>
+                <div class="timeline-content">
+                    <h3>Scroll Animations</h3>
+                    <p>Scroll-triggered parallax effects</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2023</div>
+                <div class="timeline-content">
+                    <h3>Interactive Elements</h3>
+                    <p>User-triggered complex sequences</p>
+                </div>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-year">2024</div>
+                <div class="timeline-content">
+                    <h3>AI-Powered Animations</h3>
+                    <p>Intelligent and adaptive motion design</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="gallery-section">
+        <h2 class="section-title fade-in">Animation Gallery</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 1">
+                <div class="gallery-overlay">
+                    <h3>3D Transform</h3>
+                    <p>Hover to interact</p>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 2">
+                <div class="gallery-overlay">
+                    <h3>Morph Effect</h3>
+                    <p>Shape shifting</p>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 3">
+                <div class="gallery-overlay">
+                    <h3>Wave Motion</h3>
+                    <p>Fluid dynamics</p>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 4">
+                <div class="gallery-overlay">
+                    <h3>Particle System</h3>
+                    <p>Interactive particles</p>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 5">
+                <div class="gallery-overlay">
+                    <h3>Stagger Effect</h3>
+                    <p>Sequenced motion</p>
+                </div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=300" alt="Animation 6">
+                <div class="gallery-overlay">
+                    <h3>Spring Motion</h3>
+                    <p>Natural physics</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Section -->
+    <section id="interactive" class="interactive-section">
+        <h2 class="section-title fade-in" style="color: white;">Interactive Animations</h2>
+        
+        <div style="margin-bottom: 50px;">
+            <h3>Drag Me!</h3>
+            <div class="draggable-box" id="draggable">
+                <span>Drag</span>
+            </div>
+        </div>
+
+        <div style="margin-bottom: 50px;">
+            <h3>Click to Morph</h3>
+            <div class="morph-shape" id="morph"></div>
+        </div>
+
+        <div style="margin-bottom: 50px;">
+            <h3>Hover Effect</h3>
+            <div class="hover-area" style="width: 200px; height: 200px; background: rgba(255,255,255,0.2); margin: 0 auto; border-radius: 20px; display: flex; align-items: center; justify-content: center;" id="hoverBox">
+                Hover Me
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <h3>Let's Create Something Amazing</h3>
+            <p>Advanced animations with accessibility and performance in mind</p>
+            <div class="social-links">
+                <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-dribbble"></i></a>
+                <a href="#" class="social-link"><i class="fab fa-codepen"></i></a>
+            </div>
+            <p style="margin-top: 30px; opacity: 0.7;">&copy; 2024 Advanced Animations. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- GSAP and Framer Motion Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/Draggable.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/MotionPathPlugin.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/framer-motion@10.16.0/dist/framer-motion.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        // Wait for page load
+        window.addEventListener('load', () => {
+            // Hide loading screen with animation
+            gsap.to('.loading-screen', {
+                opacity: 0,
+                duration: 1,
+                delay: 1,
+                onComplete: () => {
+                    document.querySelector('.loading-screen').style.display = 'none';
+                }
+            });
+
+            // Custom cursor
+            const cursor = document.querySelector('.custom-cursor');
+            document.addEventListener('mousemove', (e) => {
+                gsap.to(cursor, {
+                    x: e.clientX - 10,
+                    y: e.clientY - 10,
+                    duration: 0.1
+                });
+            });
+
+            // Cursor hover effect on interactive elements
+            const interactiveElements = document.querySelectorAll('button, a, .feature-card, .gallery-item, .draggable-box, .morph-shape, #hoverBox');
+            interactiveElements.forEach(el => {
+                el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+                el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+            });
+
+            // Navbar scroll effect
+            const navbar = document.querySelector('.navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+
+            // GSAP Timeline for hero section
+            const heroTimeline = gsap.timeline({ delay: 2 });
+            
+            heroTimeline
+                .from('.hero-title .animate-text', {
+                    y: 100,
+                    opacity: 0,
+                    duration: 1,
+                    stagger: 0.2,
+                    ease: 'power3.out'
+                })
+                .from('.hero-subtitle', {
+                    y: 50,
+                    opacity: 0,
+                    duration: 1,
+                    ease: 'power3.out'
+                }, '-=0.5')
+                .from('.hero-cta .btn', {
+                    scale: 0,
+                    opacity: 0,
+                    duration: 0.8,
+                    stagger: 0.2,
+                    ease: 'back.out(1.7)'
+                }, '-=0.5');
+
+            // Floating elements animation
+            gsap.to('#float1', {
+                x: 'random(-200, 200)',
+                y: 'random(-200, 200)',
+                rotation: 'random(0, 360)',
+                duration: 'random(5, 10)',
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut'
+            });
+
+            gsap.to('#float2', {
+                x: 'random(-200, 200)',
+                y: 'random(-200, 200)',
+                scale: 'random(0.5, 1.5)',
+                duration: 'random(7, 12)',
+                repeat: -1,
+                yoyo: true,
+                ease: 'sine.inOut'
+            });
+
+            // Feature cards hover animation
+            document.querySelectorAll('.feature-card').forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    gsap.to(card, {
+                        scale: 1.05,
+                        y: -10,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                });
+
+                card.addEventListener('mouseleave', () => {
+                    gsap.to(card, {
+                        scale: 1,
+                        y: 0,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                });
+            });
+
+            // Scroll-triggered animations
+            gsap.utils.toArray('.fade-in').forEach(element => {
+                ScrollTrigger.create({
+                    trigger: element,
+                    start: 'top 80%',
+                    onEnter: () => {
+                        element.classList.add('visible');
+                    }
+                });
+            });
+
+            // Feature cards stagger animation
+            gsap.from('.feature-card', {
+                scrollTrigger: {
+                    trigger: '.features-grid',
+                    start: 'top 70%',
+                },
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.2,
+                ease: 'power3.out'
+            });
+
+            // Timeline items animation
+            gsap.from('.timeline-item', {
+                scrollTrigger: {
+                    trigger: '.timeline-container',
+                    start: 'top 70%',
+                },
+                x: -100,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.3,
+                ease: 'power3.out'
+            });
+
+            // Gallery items stagger animation
+            gsap.from('.gallery-item', {
+                scrollTrigger: {
+                    trigger: '.gallery-grid',
+                    start: 'top 70%',
+                },
+                scale: 0.5,
+                opacity: 0,
+                duration: 1,
+                stagger: 0.1,
+                ease: 'back.out(1.7)'
+            });
+
+            // Parallax effect
+            gsap.to('.parallax-box', {
+                scrollTrigger: {
+                    trigger: '.parallax-section',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: true
+                },
+                y: 200,
+                rotation: 360,
+                scale: 2
+            });
+
+            // Draggable element
+            Draggable.create('#draggable', {
+                bounds: 'section',
+                inertia: true,
+                onDragStart: function() {
+                    gsap.to(this.target, { scale: 1.1, duration: 0.2 });
+                },
+                onDragEnd: function() {
+                    gsap.to(this.target, { scale: 1, duration: 0.2 });
+                }
+            });
+
+            // Morph shape on click
+            let morphState = 0;
+            document.getElementById('morph').addEventListener('click', () => {
+                const shapes = [
+                    { borderRadius: '50%', rotation: 0 },
+                    { borderRadius: '25%', rotation: 45 },
+                    { borderRadius: '10%', rotation: 90 },
+                    { borderRadius: '0%', rotation: 180 }
+                ];
+
+                morphState = (morphState + 1) % shapes.length;
+
+                gsap.to('#morph', {
+                    borderRadius: shapes[morphState].borderRadius,
+                    rotation: shapes[morphState].rotation,
+                    scale: 1.1,
+                    duration: 0.5,
+                    ease: 'elastic.out(1, 0.3)',
+                    yoyo: true,
+                    repeat: 1
+                });
+            });
+
+            // Hover box animation
+            const hoverBox = document.getElementById('hoverBox');
+            hoverBox.addEventListener('mouseenter', () => {
+                gsap.timeline()
+                    .to(hoverBox, {
+                        scale: 1.1,
+                        backgroundColor: 'rgba(255,255,255,0.3)',
+                        duration: 0.2
+                    })
+                    .to(hoverBox, {
+                        rotation: '+=5',
+                        duration: 0.1,
+                        repeat: 3,
+                        yoyo: true
+                    }, '-=0.1');
+            });
+
+            hoverBox.addEventListener('mouseleave', () => {
+                gsap.to(hoverBox, {
+                    scale: 1,
+                    rotation: 0,
+                    backgroundColor: 'rgba(255,255,255,0.2)',
+                    duration: 0.3
+                });
+            });
+
+            // Text animation for hero title
+            gsap.to('.hero-title', {
+                scrollTrigger: {
+                    trigger: '.hero-section',
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: true
+                },
+                scale: 0.8,
+                opacity: 0.5
+            });
+
+            // Social links hover animation
+            document.querySelectorAll('.social-link').forEach(link => {
+                link.addEventListener('mouseenter', () => {
+                    gsap.to(link, {
+                        y: -5,
+                        scale: 1.2,
+                        duration: 0.3,
+                        ease: 'back.out(1.7)'
+                    });
+                });
+
+                link.addEventListener('mouseleave', () => {
+                    gsap.to(link, {
+                        y: 0,
+                        scale: 1,
+                        duration: 0.3,
+                        ease: 'power2.out'
+                    });
+                });
+            });
+
+            // Smooth scroll for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        gsap.to(window, {
+                            duration: 1,
+                            scrollTo: {
+                                y: target,
+                                offsetY: 70
+                            },
+                            ease: 'power3.inOut'
+                        });
+                    }
+                });
+            });
+
+            // Performance optimization: throttle scroll events
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        // Update animations that need to respond to scroll
+                        ScrollTrigger.refresh();
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+
+            // Check for reduced motion preference
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReducedMotion) {
+                // Disable animations or provide alternative
+                gsap.globalTimeline.clear();
+                document.querySelectorAll('[data-tilt]').forEach(el => {
+                    el.style.transform = 'none';
+                });
+            }
+        });
+
+        // Framer Motion style animations (via CSS classes)
+        const motionStyles = `
+            .motion-div {
+                transition: transform 0.3s ease;
+            }
+            .motion-div:hover {
+                transform: scale(1.1) rotate(5deg);
+            }
+        `;
+        const styleSheet = document.createElement('style');
+        styleSheet.textContent = motionStyles;
+        document.head.appendChild(styleSheet);
+
+        // Three.js background effect (optional)
+        function initThreeBackground() {
+            // Simple Three.js setup for background effect
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setClearColor(0x000000, 0);
+            document.querySelector('.hero-section').appendChild(renderer.domElement);
+
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            for (let i = 0; i < 1000; i++) {
+                vertices.push((Math.random() - 0.5) * 2000);
+                vertices.push((Math.random() - 0.5) * 2000);
+                vertices.push((Math.random() - 0.5) * 2000);
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            const material = new THREE.PointsMaterial({ color: 0xffffff, size: 0.5 });
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            camera.position.z = 500;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particles.rotation.x += 0.0001;
+                particles.rotation.y += 0.0002;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // Uncomment to enable Three.js background
+        // initThreeBackground();
+    </script>
+</body>
+</html>
